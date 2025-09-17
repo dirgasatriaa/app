@@ -43,7 +43,7 @@ function App() {
       setLoading(true);
       const params = new URLSearchParams();
       if (searchTerm) params.append('search', searchTerm);
-      if (selectedCategory) params.append('category', selectedCategory);
+      if (selectedCategory && selectedCategory !== 'all') params.append('category', selectedCategory);
       
       const response = await axios.get(`${API}/products?${params}`);
       setProducts(response.data);
