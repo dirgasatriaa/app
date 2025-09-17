@@ -251,7 +251,7 @@ function App() {
                   <SelectValue placeholder="Semua kategori" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Semua kategori</SelectItem>
+                  <SelectItem value="all">Semua kategori</SelectItem>
                   {categories.map((category) => (
                     <SelectItem key={category} value={category}>
                       {category}
