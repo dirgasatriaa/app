@@ -291,6 +291,69 @@ async def get_customers(
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to fetch customers: {str(e)}")
 
+@api_router.get("/customers/{customer_id}", response_model=Customer)
+async def get_customer(customer_id: str, current_user: dict = Depends(get_current_user)):
+    """Get a specific customer by ID"""
+    try:
+        customer = await db.customers.find_one({"id": customer_id})
+        
+        if not customer:
+            raise HTTPException(status_code=404, detail="Customer not found")
+        
+        customer = parse_from_mongo(customer)
+        return Customer(**customer)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch customer: {str(e)}")
+
+@api_router.put("/customers/{customer_id}", response_model=Customer)
+async def update_customer(customer_id: str, customer_data: CustomerBase, current_user: dict = Depends(get_current_user)):
+    """Update a customer"""
+    try:
+        # Check if customer exists
+        existing_customer = await db.customers.find_one({"id": customer_id})
+        if not existing_customer:
+            raise HTTPException(status_code=404, detail="Customer not found")
+        
+        # Build update data
+        update_data = {k: v for k, v in customer_data.dict().items() if v is not None}
+        update_data = prepare_for_mongo(update_data)
+        
+        # Update in database
+        await db.customers.update_one(
+            {"id": customer_id},
+            {"$set": update_data}
+        )
+        
+        # Fetch and return updated customer
+        updated_customer = await db.customers.find_one({"id": customer_id})
+        updated_customer = parse_from_mongo(updated_customer)
+        
+        return Customer(**updated_customer)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to update customer: {str(e)}")
+
+@api_router.delete("/customers/{customer_id}")
+async def delete_customer(customer_id: str, current_user: dict = Depends(get_current_user)):
+    """Delete a customer"""
+    try:
+        # Check if customer exists
+        existing_customer = await db.customers.find_one({"id": customer_id})
+        if not existing_customer:
+            raise HTTPException(status_code=404, detail="Customer not found")
+        
+        # Delete from database
+        await db.customers.delete_one({"id": customer_id})
+        
+        return {"message": "Customer deleted successfully"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to delete customer: {str(e)}")
+
 # Product Routes (Enhanced)
 @api_router.post("/products", response_model=Product)
 async def create_product(product_data: ProductCreate, current_user: dict = Depends(get_current_user)):
