@@ -742,7 +742,7 @@ const POSInterface = () => {
             </CardHeader>
             <CardContent>
               <Select 
-                value={selectedCustomer?.id || ''} 
+                value={selectedCustomer?.id || 'none'} 
                 onValueChange={(value) => {
                   const customer = customers.find(c => c.id === value);
                   setSelectedCustomer(customer || null);
