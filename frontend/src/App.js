@@ -744,8 +744,12 @@ const POSInterface = () => {
               <Select 
                 value={selectedCustomer?.id || 'none'} 
                 onValueChange={(value) => {
-                  const customer = customers.find(c => c.id === value);
-                  setSelectedCustomer(customer || null);
+                  if (value === 'none') {
+                    setSelectedCustomer(null);
+                  } else {
+                    const customer = customers.find(c => c.id === value);
+                    setSelectedCustomer(customer || null);
+                  }
                 }}
               >
                 <SelectTrigger>
