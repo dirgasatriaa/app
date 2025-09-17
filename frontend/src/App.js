@@ -752,7 +752,7 @@ const POSInterface = () => {
                   <SelectValue placeholder="Pilih pelanggan (opsional)" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Tanpa pelanggan</SelectItem>
+                  <SelectItem value="none">Tanpa pelanggan</SelectItem>
                   {customers.map((customer) => (
                     <SelectItem key={customer.id} value={customer.id}>
                       {customer.name}
